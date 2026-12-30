@@ -11,3 +11,19 @@ test('Node tests', () => {
   expect(isWebKit()).toEqual(false)
   expect(isSafari()).toEqual(false)
 })
+
+test('isDeno detects Deno via Deno.version.deno (issue #1)', () => {
+  const g = globalThis as { Deno?: unknown }
+  const hadDeno = 'Deno' in g
+  const prevDeno = g.Deno
+  try {
+    g.Deno = { version: { deno: '2.0.0', v8: '12.9.0', typescript: '5.6.2' } }
+    expect(isDeno()).toEqual(true)
+
+    g.Deno = {}
+    expect(isDeno()).toEqual(false)
+  } finally {
+    if (hadDeno) g.Deno = prevDeno
+    else delete g.Deno
+  }
+})
