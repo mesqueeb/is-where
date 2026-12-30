@@ -39,8 +39,8 @@ export function isJsDom(): boolean {
 
 /** Returns `true` if the current environment is Deno */
 export function isDeno(): boolean {
-  // @ts-expect-error Deno types not found
-  return typeof Deno !== 'undefined' && typeof Deno.core !== 'undefined'
+  const deno = (globalThis as { Deno?: { version?: { deno?: unknown } } }).Deno
+  return typeof deno === 'object' && deno !== null && typeof deno.version?.deno === 'string'
 }
 
 /**
